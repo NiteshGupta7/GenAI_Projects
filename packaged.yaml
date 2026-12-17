@@ -1,0 +1,42 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 1024
+    Runtime: python3.13
+    Environment:
+      Variables:
+        LANGSMITH_API_KEY:
+          Ref: LangSmithApiKey
+        LANGSMITH_PROJECT:
+          Ref: LangSmithProject
+        LANGSMITH_TRACING: 'true'
+Parameters:
+  LangSmithApiKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+  LangSmithProject:
+    Type: String
+    Default: nps-analyst
+Resources:
+  NpsAnalystFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: nps-analyst-api
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-yqhkfnpoiqbh/fa3d6a7991cdaacf0cac1f988a8d4806
+      Handler: lambda_handler.lambda_handler
+      Runtime: python3.13
+      Architectures:
+      - arm64
+      Policies:
+      - AWSLambdaBasicExecutionRole
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+    Metadata:
+      SamResourceId: NpsAnalystFunction
